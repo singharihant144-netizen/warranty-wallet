@@ -8,6 +8,8 @@ import { join } from 'node:path';
 const deriveKey = promisify(scrypt);
 const directory = process.env.DATA_DIR || 'data';
 const port = Number(process.env.PORT || 3000);
+const host = process.env.HOST || '127.0.0.1';
+const allowedOrigin = process.env.RENDER_EXTERNAL_URL || process.env.PUBLIC_ORIGIN;
 mkdirSync(directory, { recursive: true });
 const db = new DatabaseSync(join(directory, 'wallet.sqlite'));
 db.exec(
@@ -178,8 +180,13 @@ createServer(async (req, res) => {
   try {
     if (!post && req.method !== 'GET') throw error(405, 'Method not allowed.');
     if (post && (req.headers['sec-fetch-site'] === 'cross-site' ||
-        (req.headers.origin && new URL(req.headers.origin).host !== req.headers.host))) {
+        (req.headers.origin && req.headers.origin !== (allowedOrigin || 'http://' + req.headers.host)))) {
       throw error(403, 'This form must be submitted from Warranty Wallet.');
+    }
+    if (!post && path === '/health') {
+      get('SELECT 1');
+      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+      return res.end('ok');
     }
     if (!post && path === '/style.css') {
       res.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8' });
@@ -222,4 +229,4 @@ createServer(async (req, res) => {
     page(res, problem.status || 500, 'Request error', '<section class="panel"><h1>' +
       escape(problem.status ? problem.message : 'Something went wrong.') + '</h1><a href="/">Back to home</a></section>', owner);
   }
-}).listen(port, '127.0.0.1', () => console.log('Warranty Wallet: http://127.0.0.1:' + port));
+}).listen(port, host, () => console.log('Warranty Wallet listening on ' + host + ':' + port));
