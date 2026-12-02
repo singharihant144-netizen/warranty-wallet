@@ -1,19 +1,37 @@
-# Deployment and hosting
+# Standalone GitHub deployment
 
-## Current live application
+## Render build
 
-https://warranty-wallet-arihant.greyadage8.chatgpt.site/
+The repository now includes an independent Node/SQLite server. It uses email/password accounts and does not require ChatGPT sign-in.
 
-The live app runs on Cloudflare Workers through ChatGPT Sites, with provisioned D1 and R2 resources and platform-managed ChatGPT sign-in. It is currently private to the owner. This GitHub repository stores the complete source; it is not a GitHub Pages deployment.
+- Repository: https://github.com/singharihant144-netizen/warranty-wallet
+- Branch: main
+- Runtime: Node 24
+- Build: `npm ci && npm run build:standalone`
+- Start: `npm run start:standalone`
+- Health check: `/health`
+- Blueprint: `render.yaml`
 
-## Publishing changes
+## Storage
 
-Ask the connected Sites development environment to open the existing project identified in `.openai/hosting.json`, apply changes from this repository, run the build and backend tests, then publish through the supported Sites workflow. The existing project identity must be reused. Source synchronization and publishing require the connected owner account. Do not commit short-lived source credentials.
+The free blueprint stores SQLite account data, product records and uploaded file BLOBs under `DATA_DIR=./data`. Render free instances have an ephemeral filesystem. Data may disappear after restart, sleep or redeployment. The application displays a warning. Use the demo with disposable records and download any important files separately.
 
-## Running on another hosting provider
+For durable storage, choose a paid service with an attached persistent disk, set `DATA_DIR` to its mount path, and set `STORAGE_MODE=persistent`. A paid upgrade needs owner approval. The free blueprint deliberately does not create a paid service.
 
-This code depends on the Workers runtime, D1, R2 and a trusted sign-in boundary. Moving it to an independent Cloudflare account requires provisioning the storage bindings and migrations and replacing the host-specific authentication integration with a supported authentication provider. Do not expose the identity-header-based backend directly without such a boundary. Render/Vercel deployment is not configured in this repository.
+## Local run
+
+```sh
+npm ci
+npm run build:standalone
+npm run start:standalone
+```
+
+Set `PUBLIC_ORIGIN` when using a custom public origin. Render supplies `RENDER_EXTERNAL_URL` for the default service domain. Keep production HTTPS and the secure session cookie. Password recovery, email verification and WhatsApp delivery remain future enhancements.
 
 ## Validation
 
-The approved build passed TypeScript checking, production compilation, 16 D1/R2 integration assertions and browser checks for product creation, claim updates and trash/restore. Integration tests create disposable local data only.
+`node tests/standalone-integration.mjs` starts a temporary server and verifies 20 functional assertions, including account sessions, private file access, validation, product persistence during runtime, downloads, trash and restore. It deletes its disposable database afterwards.
+
+## Earlier cloud prototype
+
+The original Workers/D1/R2 version remains in the repository for reference. The Render service uses only `standalone/server.mjs` and the standalone Vite build. Its deployment is separate from the prior private ChatGPT Sites URL.

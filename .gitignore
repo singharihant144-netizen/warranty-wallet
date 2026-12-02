@@ -43,3 +43,7 @@ yarn-error.log*
 
 # OS metadata
 .DS_Store
+
+# Standalone build and private account data
+standalone/public/
+data/

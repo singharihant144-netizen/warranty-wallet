@@ -1,19 +1,19 @@
 # Warranty Wallet
 
-**Live full application:** https://warranty-wallet-arihant.greyadage8.chatgpt.site/
+**Source:** https://github.com/singharihant144-netizen/warranty-wallet
 
-This repository contains the complete approved source. The application backend is hosted separately with D1 and R2; GitHub Pages cannot run these server routes. The live site currently requires the owner’s ChatGPT sign-in. GitHub commits do not automatically publish to that runtime. See [DEPLOYMENT.md](DEPLOYMENT.md).
+**Standalone deployment:** Node 24 + React/TypeScript + SQLite on Render, with email/password accounts. See [DEPLOYMENT.md](DEPLOYMENT.md). The free Render blueprint uses temporary storage and warns users about resets.
 
 A college project by Arihant Singh. A personal home for purchase receipts, warranties and guarantees, inspired by the problem addressed by [WarrantyWallet.in](https://warrantywallet.in/). This is a fresh implementation with an original interface, no subscriptions and no product-count limits.
 
-## Working features
+## Application features
 
 - Landing page with a CSS wallet illustration and reduced-motion support.
-- Secure hosted ChatGPT sign-in and account-scoped product records.
+- Standalone email/password login with secure password hashing and account-scoped records. The earlier cloud variant retains its host sign-in.
 - Add and edit products: category, brand, model, serial number, purchase date, amount, seller, support contact and notes.
 - Multiple named warranty, guarantee and extended-warranty periods for a product.
 - Upload multiple invoices, warranty cards and guarantees as PDF, JPEG, PNG or WebP. Files are checked by their content signature, not just extension.
-- Private original-file viewing and downloads using Cloudflare R2.
+- Private original-file viewing and downloads. The standalone build stores file bytes in SQLite; the cloud prototype uses R2.
 - Dashboard counts, search, category/status filters, grid/list view and sorting.
 - In-app expiry reminder centre and configurable 30/15/7/1-day calendar alarms.
 - Personal claim log with status, issue, reference and notes. The manufacturer still handles actual claim submission and approval.
@@ -23,7 +23,7 @@ A college project by Arihant Singh. A personal home for purchase receipts, warra
 
 There is no subscription gate or product quota. Individual uploads are bounded at 20 MB for reliability. Actual available database and object storage are subject to hosting infrastructure capacity. A product currently supports up to 30 coverage periods; the product count is unbounded by application policy.
 
-## Stack and data model
+## Original cloud prototype stack and data model
 
 React + TypeScript, Vinext/Vite, Cloudflare Workers, D1 (SQLite) and R2. Lucide provides UI icons. DM Sans and Manrope provide typography, with local system fallbacks.
 
@@ -73,7 +73,7 @@ Primary research: [Meta WhatsApp Business Platform](https://developers.facebook.
 ## Deliberate boundaries
 
 - No AI features or AI-labelled product flows are included.
-- The current sign-in provider is ChatGPT; Google login and mobile OTP from the reference service were not copied or simulated.
+- The standalone build uses email/password accounts. Google login, OTP, email verification and password recovery are not implemented.
 - Saving a receipt or card does not activate, extend or guarantee manufacturer coverage.
 - The JSON export includes document metadata; users download original file contents separately.
 - WhatsApp automation and actual manufacturer claim submission are future integrations.
